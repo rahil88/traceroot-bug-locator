@@ -189,6 +189,23 @@ While reading, note for TraceRoot:
 - [ ] How many clicks to see why a run failed?
 - [x] Detector usage on the workspace Billing settings page: "33 / 100 detector runs"
 
+## 2026-11-29: is #248 real, and does PR #255 fix it? (Claude checked locally, spans to a local sink)
+
+Same script in clean environments: `create_task` on line 30, plain `await` on 31, `gather` on 32, a direct sync call on 33, `asyncio.run` on 36.
+
+| Span | traceroot 0.5.1 (latest on PyPI) | PR #255 | PR #255, loop started by a site-packages runner |
+|---|---|---|---|
+| started by `asyncio.run` | `asyncio/events.py:88`, absolute | line 36 | the runner's file |
+| `create_task` | `asyncio/events.py:88`, absolute | line 36 (not 30) | the runner's file |
+| `gather` | `asyncio/events.py:88`, absolute | line 36 (not 32) | the runner's file |
+| plain `await` | line 31 | line 31 | line 31 |
+| direct call | line 33 | line 33 | line 33 |
+
+- **#248 is real.** It reproduces on the latest release, outside this project and outside any git repo. `main` has not changed this code since v0.5.1. Cause: the stack walk skips only the SDK, `opentelemetry` and `openinference`, and `_relative_path` returns the full path for files outside the git root and cwd.
+- **PR #255 is a focused fix, not a random change.** 3 files, +169/-7, no unrelated edits, its 5 tests pass. It skips standard-library frames and falls back to the function's definition only when no user frame is left.
+- **It fixes the asyncio path and the username in the simple case, but not the location.** The walk goes on past the event loop to whatever started it. So `create_task` and `gather` spans point at the `asyncio.run(...)` line, not where the task was started. When a package like uvicorn starts the loop, they point at that package's file in `site-packages`. With the virtualenv outside the project (checked), that path is absolute again. The PR's tests check only that the file is the test file and not asyncio, so they don't catch this.
+- Rerun: `bash private/verify248/run.sh` (local only, nothing sent to TraceRoot Cloud).
+
 ## Ollama, not TraceRoot
 - The default `qwen2.5:3b-instruct` cut a 7,208 token prompt to 2,050 with no error. Fixed with `num_ctx 16384`.
 - To check later: would a trace make that cut visible? Compare the input text with the prompt token count.
