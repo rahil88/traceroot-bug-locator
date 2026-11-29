@@ -2,6 +2,8 @@
 
 A small agent that reads a real bug report from [traceroot-ai/traceroot](https://github.com/traceroot-ai/traceroot) and names the 1 to 3 files that must change to fix it. It runs on local Qwen models through Ollama, and every run is traced with the TraceRoot Python SDK (0.5.1) into TraceRoot Cloud. I built it to use TraceRoot the way a user would, on a task where I know the right answer, and to write down what helped and what got in the way.
 
+**Demo (2 min):** [media/traceroot-bug-locator-demo.mp4](media/traceroot-bug-locator-demo.mp4)
+
 ## Results
 
 15 closed TraceRoot issues, each with the code as it was before the fix. A run is a hit if any file it names was changed by the real fix.
