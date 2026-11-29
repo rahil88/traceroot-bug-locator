@@ -165,7 +165,7 @@ The 4 disagreements, checked against the files in the real fix PRs:
 - **A summary can repeat the agent's wrong claim.** On 1244 the 4B reasoned that the fix is "in the agent repo (separate from this monorepo)", and the detector listed that as what the agent got right. The real fix is `frontend/packages/agent/src/tools/download-traces.ts`, which is in the same repo.
 - **The same answer got different verdicts.** On 1218 the 4B answered `model-selector.tsx` in all 3 runs. The 15:59 and 16:20 runs were flagged for the missing regression test, but the batch run was not.
 - **One signal mixes two failures.** The 23 findings are grouped into 7 signals. "Skips repository inspection and returns no required file list" holds both the 3B runs with 0 tool calls and the 4B runs on 556 and 557, which made 12 searches but read no file.
-- **Cost:** 30 more detector runs, which should mean 33 of 100 used. Not yet checked in the UI.
+- **Cost:** 30 more detector runs, 33 of 100 used in total (confirmed on the workspace Billing page, 2026-11-28).
 
 ## Step 10: why the failed runs failed (my reading of the traces)
 
@@ -187,7 +187,7 @@ Labels: bad search, loop, invented path, opened then dropped, context overflow, 
 While reading, note for TraceRoot:
 - [ ] Does the trace list show any of these as failed?
 - [ ] How many clicks to see why a run failed?
-- [ ] Detector usage on the workspace Billing settings page (should be 33 / 100):
+- [x] Detector usage on the workspace Billing settings page: "33 / 100 detector runs"
 
 ## Ollama, not TraceRoot
 - The default `qwen2.5:3b-instruct` cut a 7,208 token prompt to 2,050 with no error. Fixed with `num_ctx 16384`.
